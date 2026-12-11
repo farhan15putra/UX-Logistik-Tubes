@@ -40,17 +40,17 @@ function makeId(prefix) {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
 
-function readDatabase() {
+export function readDatabase() {
   try {
     const parsed = JSON.parse(localStorage.getItem(DB_KEY) || 'null')
-    if (parsed?.deliveries && parsed?.delivery_proofs && parsed?.sync_queue) return parsed
+    if (Array.isArray(parsed?.deliveries) && parsed.deliveries.length && Array.isArray(parsed?.delivery_proofs) && Array.isArray(parsed?.sync_queue)) return parsed
   } catch {
-    localStorage.removeItem(DB_KEY)
+    // ponytail: keep unreadable storage intact; recovery needs a server-backed version.
   }
-  return { deliveries: seedDeliveries, delivery_proofs: [], sync_queue: [], app_state: defaultState }
+  return structuredClone({ deliveries: seedDeliveries, delivery_proofs: [], sync_queue: [], app_state: defaultState })
 }
 
-function writeDatabase(db) {
+export function writeDatabase(db) {
   try {
     localStorage.setItem(DB_KEY, JSON.stringify(db))
     return true

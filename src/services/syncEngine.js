@@ -1,28 +1,6 @@
-import { pendingQueue, updateProofStatus, updateQueue } from './localStore'
-
-let processing = false
-
-export async function processSyncQueue(isOnline) {
-  if (!isOnline || processing) return { synced: 0, failed: 0 }
-  processing = true
-  let synced = 0
-  let failed = 0
-  try {
-    for (const item of pendingQueue()) {
-      updateQueue(item.queue_id, { sync_status: 'SYNCING', last_attempt: new Date().toISOString() })
-      try {
-        await new Promise((resolve) => setTimeout(resolve, 140))
-        updateQueue(item.queue_id, { sync_status: 'SYNCED' })
-        if (item.payload_type === 'UPLOAD_PROOF' && item.payload_json.proof_id) updateProofStatus(item.payload_json.proof_id, 'SYNCED')
-        synced += 1
-      } catch {
-        updateQueue(item.queue_id, { sync_status: 'FAILED', retry_count: item.retry_count + 1 })
-        if (item.payload_type === 'UPLOAD_PROOF' && item.payload_json.proof_id) updateProofStatus(item.payload_json.proof_id, 'FAILED')
-        failed += 1
-      }
-    }
-  } finally {
-    processing = false
-  }
-  return { synced, failed }
+// ponytail: local server simulation; replace acknowledgment with an authenticated API before production.
+export async function processSyncQueue(queue, { fail = false } = {}) {
+  await new Promise((resolve) => setTimeout(resolve, 450))
+  const failedId = (queue.find((item) => item.payload_type === 'UPLOAD_PROOF') || queue[0])?.queue_id
+  return queue.map((item) => ({ ...item, sync_status: fail && item.queue_id === failedId ? 'FAILED' : 'SYNCED', retry_count: (item.retry_count || 0) + 1, last_attempt: new Date().toISOString() }))
 }

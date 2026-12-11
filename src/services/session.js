@@ -1,7 +1,7 @@
 const SESSION_KEY = 'smart-last-mile-session'
 
 export function hasSession() {
-  return localStorage.getItem(SESSION_KEY) === 'active'
+  try { return localStorage.getItem(SESSION_KEY) === 'active' } catch { return false }
 }
 
 export function startSession() {
@@ -14,5 +14,5 @@ export function startSession() {
 }
 
 export function endSession() {
-  localStorage.removeItem(SESSION_KEY)
+  try { localStorage.removeItem(SESSION_KEY) } catch { /* Session stays local to this tab if storage is blocked. */ }
 }
