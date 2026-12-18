@@ -23,8 +23,8 @@ Prototipe Vue lokal, bukan layanan pengiriman produksi. Tidak menambahkan backen
 | Kunjungan ulang | Kembali ke akhir rute aktif; antrean tidak bergantung pada paket yang sedang dipilih |
 | Bukti | Foto kamera/galeri atau simulasi, kompresi foto, penerima, catatan, tanda tangan pointer, PIN demo opsional |
 | Hasil | Terkirim langsung, titip, depan rumah dengan izin, gagal kirim dengan alasan wajib |
-| Offline | Simpan bukti dan perubahan status secara atomik, cegah duplikat, tampilkan gagal penyimpanan |
-| Sinkronisasi | Antrean seluruh paket, simulasi sukses/gagal, retry, proses saat koneksi pulih |
+| Offline | Foto di IndexedDB; foto dan status cukup untuk menyimpan hasil sukses. Nama penerima opsional. |
+| Sinkronisasi | Antrean IndexedDB dengan migrasi data lama. Status lokal dan status sinkron dibedakan dengan teks, ikon, dan warna. Proses saat koneksi pulih; satu percobaan ulang otomatis jika gagal. |
 | Riwayat | Filter hasil, pencarian, buka bukti, ekspor JSON termasuk foto |
 | Notifikasi | Catatan aktivitas, waktu, jumlah belum dibaca, tandai semua dibaca |
 | Profil | Nama, ID, kendaraan, plat, aktif/istirahat, preferensi pemberitahuan, kontak dispatcher |
@@ -38,10 +38,10 @@ Prototipe Vue lokal, bukan layanan pengiriman produksi. Tidak menambahkan backen
 | `npm run build` | PASS: build Vite produksi |
 | Login browser | PASS: formulir kosong menampilkan validasi; ID dan password 6 karakter membuka dashboard |
 | Alamat browser | PASS: tombol verifikasi berubah, jadwal tersimpan dan tercatat |
-| Kontak/antrean browser | PASS: catat panggilan, tunggu, lanjutkan rute, tampil antrean, kunjungi ulang |
+| Kontak/antrean browser | PASS: teks kosong tanpa angka nol, hitung panggilan, tiga chip hasil, titip dan buka bukti, jadwalkan tanpa tanggal, lanjutkan rute tanpa menimpa keputusan |
 | Pickup browser | PASS: simulasi scan mengisi resi dan konfirmasi mengubah status |
 | Bukti browser | PASS: foto wajib, PIN salah ditolak, foto simulasi dan tanda tangan tersimpan, offline menunggu jaringan |
-| Sinkron browser | PASS: gagal unggah bukti dapat dipicu, retry berhasil, bukti dapat dibuka sesudah reload |
+| Sinkron browser | PASS: bukti dan antrean bertahan saat reload offline, gagal unggah simulasi terlihat, lalu satu retry otomatis berhasil |
 | Offline sungguhan | PASS: build preview, service worker aktif, jaringan Playwright dimatikan, reload berhasil, bukti lokal tetap terlihat |
 | Gagal kirim browser | PASS: alasan kosong ditolak, alasan dipilih tersimpan, filter riwayat gagal memuat paket terkait |
 | Profil browser | PASS: nama/ketersediaan tersimpan, laporan lokal tercatat |
@@ -55,7 +55,7 @@ Prototipe Vue lokal, bukan layanan pengiriman produksi. Tidak menambahkan backen
 
 - PASS fungsi inti: kontrol yang diuji menghasilkan perubahan state, navigasi, validasi, atau unduhan seperti tabel di atas.
 - PASS kejujuran data: paket tambahan bertanda contoh/simulasi, peta skematis dan estimasi diberi asumsi, tidak mengklaim server menerima data nyata.
-- PASS penyimpanan: satu transaksi bukti/status/antrean/riwayat; uji quota memastikan tidak ada penyelesaian sebagian.
+- PASS penyimpanan: snapshot antrean ditulis ke IndexedDB sebelum referensinya diterbitkan bersama bukti, status, dan riwayat. Kegagalan tulis tidak menimpa snapshot sebelumnya.
 - PASS ketahanan: kasus kosong, memuat, gagal rute, gagal validasi, gagal sinkron, retry, reload offline diuji.
 - PASS konsistensi: gaya incumbent dipertahankan, layout desktop/mobile diperiksa lewat screenshot.
 
@@ -69,6 +69,7 @@ Prototipe Vue lokal, bukan layanan pengiriman produksi. Tidak menambahkan backen
 - Bahasa hanya Indonesia. Kamera fisik, panggilan telepon, dan pesan terkirim belum diuji pada perangkat nyata.
 - Cache app offline bekerja di build produksi sesudah kunjungan online pertama dan instalasi service worker, bukan saat kunjungan pertama tanpa internet.
 - Foto dan data penerima dalam ekspor harus disimpan secara aman. Menghapus data browser akan menghapus bukti lokal.
+- Uji ulang ke kurir belum dilakukan. Pakai skenario Tubes 09 dan acak urutan ketiga konsep sepenuhnya. Prioritas DO4: minta kurir menjelaskan apakah bukti sudah tersimpan saat offline dan kapan bukti dianggap terkirim, tanpa petunjuk moderator.
 
 ## Menjalankan
 

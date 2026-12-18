@@ -1,4 +1,13 @@
+import { parseBackup } from './backup.js'
+
 const DB_KEY = 'smart-last-mile-db'
+let recoveryNeeded = false
+export const needsRecovery = () => recoveryNeeded
+export function exportUnreadableData() {
+  const raw = localStorage.getItem(DB_KEY)
+  if (!raw) throw new Error('Tidak ada data lama untuk diekspor.')
+  return raw
+}
 
 const seedDeliveries = [
   { id: 'PKG-08421', recipient_name: 'Ibu Rina', phone_number: '628123456789', street_address: 'Jl. Melati Utama No. 45, Perumahan Cendana Asri', block_number: 'B-12', landmarks: ['Gerbang biru', 'Dekat minimarket', 'Rumah sudut'], latitude: -6.2146, longitude: 106.8451, status: 'IN_TRANSIT', unresponsive_count: 0, created_at: '2026-06-12T08:00:00.000Z' },
@@ -42,17 +51,22 @@ function makeId(prefix) {
 
 export function readDatabase() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(DB_KEY) || 'null')
-    if (Array.isArray(parsed?.deliveries) && parsed.deliveries.length && Array.isArray(parsed?.delivery_proofs) && Array.isArray(parsed?.sync_queue)) return parsed
+    const raw = localStorage.getItem(DB_KEY)
+    if (raw) { const parsed = parseBackup(raw, { local: true }); recoveryNeeded = false; return parsed }
+    recoveryNeeded = Boolean(raw)
   } catch {
-    // ponytail: keep unreadable storage intact; recovery needs a server-backed version.
+    recoveryNeeded = true
   }
   return structuredClone({ deliveries: seedDeliveries, delivery_proofs: [], sync_queue: [], app_state: defaultState })
 }
 
-export function writeDatabase(db) {
+export function writeDatabase(db, recovering = false, previousQueueKey) {
+  if (recoveryNeeded && !recovering) return false
   try {
-    localStorage.setItem(DB_KEY, JSON.stringify(db))
+    if (!recovering && previousQueueKey !== undefined && (JSON.parse(localStorage.getItem(DB_KEY))?.syncQueueKey || '') !== previousQueueKey) return false
+    const data = db.syncQueueKey ? { ...db, sync_queue: [] } : db
+    localStorage.setItem(DB_KEY, JSON.stringify(data, function (key, value) { return key === 'photoPreview' && this.photoKey ? '' : value }))
+    recoveryNeeded = false
     return true
   } catch {
     return false

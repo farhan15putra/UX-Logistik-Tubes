@@ -1,4 +1,4 @@
-const CACHE = 'nexgistic-shell-v1'
+const CACHE = 'nexgistic-shell-v3'
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE)
@@ -6,7 +6,7 @@ self.addEventListener('install', (event) => {
     if (!response.ok) throw new Error('App shell unavailable')
     const html = await response.text()
     const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^" ]+)"/g)].map((match) => match[1])
-    await cache.addAll([...new Set(['/index.html', '/assets/nexgistic-logo.png', '/assets/nexgistic-emblem.png', ...assets])])
+    await cache.addAll([...new Set(['/index.html', '/assets/nexgistic-logo.png', '/assets/nexgistic-emblem.png', '/assets/nexgistic-truck.webp', ...assets])])
   })())
 })
 self.addEventListener('activate', (event) => {
